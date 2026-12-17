@@ -1,0 +1,84 @@
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 250 1000;
+  src: url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations');     
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 300;
+  src: url('/instar67-preview/assets/06/06d2f1a86a461a935530-TildaSans-Light.eot');
+  src: url('/instar67-preview/assets/06/06d2f1a86a461a935530-TildaSans-Light.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),
+       url('/instar67-preview/assets/66/664ce4f2e1b270ff7f22-TildaSans-Light.woff2') format('woff2'),
+       url('/instar67-preview/assets/58/584093df11caabbd5519-TildaSans-Light.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/instar67-preview/assets/d6/d60787e6064de994b79a-TildaSans-Regular.eot');
+  src: url('/instar67-preview/assets/d6/d60787e6064de994b79a-TildaSans-Regular.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/42/424266a1d308fedcbd5c-TildaSans-Regular.woff2') format('woff2'),
+       url('/instar67-preview/assets/c3/c34831ee9adba501a4dc-TildaSans-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/instar67-preview/assets/23/2332b57bbe942caa3119-TildaSans-Medium.eot');
+  src: url('/instar67-preview/assets/23/2332b57bbe942caa3119-TildaSans-Medium.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/eb/eb9708cf29392fe27c5d-TildaSans-Medium.woff2') format('woff2'),
+       url('/instar67-preview/assets/1c/1c7d7dcc2a5eed96e468-TildaSans-Medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/instar67-preview/assets/42/42074abd5f48fd730ec3-TildaSans-Semibold.eot');
+  src: url('/instar67-preview/assets/42/42074abd5f48fd730ec3-TildaSans-Semibold.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/d7/d7fce76ceb1226ee83b3-TildaSans-Semibold.woff2') format('woff2'),
+       url('/instar67-preview/assets/d1/d1c0d52b781cd3f737a8-TildaSans-Semibold.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/instar67-preview/assets/c6/c697dd716256c4af4a34-TildaSans-Bold.eot');
+  src: url('/instar67-preview/assets/c6/c697dd716256c4af4a34-TildaSans-Bold.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/08/08d3e49e08491408a9bd-TildaSans-Bold.woff2') format('woff2'),
+       url('/instar67-preview/assets/16/16d2905aad4737631fb2-TildaSans-Bold.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 800;
+  src: url('/instar67-preview/assets/1b/1b0fa7f168e765267111-TildaSans-Extrabold.eot');
+  src: url('/instar67-preview/assets/1b/1b0fa7f168e765267111-TildaSans-Extrabold.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/3f/3fa3b5c60b1b7898eda6-TildaSans-Extrabold.woff2') format('woff2'),
+       url('/instar67-preview/assets/04/040275300ec86f924690-TildaSans-Extrabold.woff') format('woff');
+}
+@font-face {
+  font-family: 'TildaSans';
+  font-style: normal;
+  font-weight: 900;
+  src: url('/instar67-preview/assets/25/25b40743cc37f0985626-TildaSans-Black.eot');
+  src: url('/instar67-preview/assets/25/25b40743cc37f0985626-TildaSans-Black.eot?#iefix') format('embedded-opentype'),
+       url('/instar67-preview/assets/ab/ab6ccb2aa69000944841-TildaSans-VF.woff2') format('woff2-variations'),
+       url('/instar67-preview/assets/db/dbc3f6884e4442fe69d3-TildaSans-VF.woff') format('woff-variations'),  
+       url('/instar67-preview/assets/22/22e9c5fad30abb369ffc-TildaSans-Black.woff2') format('woff2'),
+       url('/instar67-preview/assets/8a/8acdcf1c124c0a8faaac-TildaSans-Black.woff') format('woff');
+}
