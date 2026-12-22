@@ -1,5 +1,0 @@
-
-/* fix for hide popup close panel where product header set */
-.t-store .t-store__prod-popup__close-txt-wr, .t-store .t-popup__close {
-display: none !important;
-}

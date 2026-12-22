@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lysokon995-cmd.github.io/instar67-preview/sitemap.xml
