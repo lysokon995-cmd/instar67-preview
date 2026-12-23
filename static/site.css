@@ -642,7 +642,7 @@ dialog :is(input,textarea):not([type=checkbox]):focus,#filters input[type=search
 .v0 :is(.buttons button,.up,.round):hover{background:var(--accent);border-color:var(--accent);color:#111!important}
 .v0 :is(.button,.btn,.buttons button,.round,.up,.search button) svg{color:inherit}
 .v0 :is(.button:not(.topbtn),.btn,.search button,.cookies [data-cookie=yes]):active{transform:scale(.98)}
-.v0 #header.solid{background:rgba(13,15,16,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:#ffffff20}
+.v0 #header.solid{background:#101214;border-color:#ffffff20}
 .v0 #header.expanded{background:#111315}
 .v0 .menu{gap:clamp(14px,1.5vw,24px)}
 .menu #nav{gap:clamp(16px,2vw,32px);margin-left:1.6%;white-space:nowrap}
@@ -652,6 +652,26 @@ dialog :is(input,textarea):not([type=checkbox]):focus,#filters input[type=search
 .drop-toggle:after,#filters summary:after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
 .drop-toggle[aria-expanded=true]:after,#filters details[open] summary:after{transform:translateY(2px) rotate(225deg)}
 #departments{position:absolute;z-index:6;top:calc(100% - 10px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:min(91vw,1040px);padding:28px 36px 32px;border:1px solid #ffffff22;background:#17191b;border-radius:17px;box-shadow:0 20px 65px #0006;max-height:calc(100dvh - 114px - var(--banner,0px));overflow:auto;white-space:normal;animation:open-catalog .18s ease-out}
+/* Keep the header blur on a sibling so the dropdown can sample the page behind it. */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ .v0 #header:is(.solid,.expanded){background:transparent}
+ .v0 #header:is(.solid,.expanded)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+ .v0 #header.solid::before{
+  background:rgba(10,12,14,.46);
+  -webkit-backdrop-filter:blur(13px) brightness(.76) saturate(115%);
+  backdrop-filter:blur(13px) brightness(.76) saturate(115%);
+ }
+ #departments,.v0 #header.expanded::before{
+  background:rgba(14,16,19,.60);
+  -webkit-backdrop-filter:blur(20px) brightness(.79) saturate(115%);
+  backdrop-filter:blur(20px) brightness(.79) saturate(115%);
+ }
+ .v0 #header.expanded #drawer{background:transparent}
+ .v0 #header.solid .menu a:not(.button),#departments strong,.mobile-sections strong{text-shadow:0 1px 4px #0007}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ .v0 #header:is(.solid,.expanded)::before,#departments{background:#141618;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 @keyframes open-catalog{from{opacity:0;translate:0 -6px}}
 #departments strong,.mobile-sections strong{display:block;color:var(--accent);font-size:17px;font-weight:510;margin:0 0 10px}
 #departments a,.mobile-sections a{display:block;padding:7px 0;font-size:16px;line-height:1.32}
