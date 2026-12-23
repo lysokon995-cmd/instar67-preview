@@ -8,8 +8,41 @@ const root=document.body.dataset.home;
 const header=$('#header'), hamburger=$('.hamb'), drawer=$('#drawer');
 const nav=$('.catalog-nav'), panel=$('#departments'), toggle=$('.drop-toggle'), glass=$('.menu .glass');
 const field=$('main input[name=q]'),up=$('.up');
+const quick=$('#header-search'),query=$('#header-query');
+const hero=document.body.classList.contains('home');
+function showSearch(open,restore=false){
+ if(open){
+  categories(false);menu(false);
+  query.value=field?.value||'';
+ }
+ quick.hidden=!open;
+ glass.setAttribute('aria-expanded',String(open));
+ if(open)query.focus({preventScroll:true});
+ else if(restore)glass.focus({preventScroll:true});
+}
+glass.addEventListener('click',event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();showSearch(quick.hidden);
+});
+quick.querySelector('.search-close').onclick=()=>showSearch(false,true);
+document.addEventListener('click',event=>{
+ if(!quick.hidden&&!quick.contains(event.target)&&!glass.contains(event.target))showSearch(false);
+});
+document.addEventListener('focusin',event=>{
+ if(!quick.hidden&&!quick.contains(event.target)&&!glass.contains(event.target))showSearch(false);
+});
+quick.addEventListener('submit',e=>{
+ if(field?.id!=='q'||!$('#lookup').onsubmit)return;
+ e.preventDefault();
+ field.value=query.value.trim();
+ showSearch(false);$('#lookup').requestSubmit();
+ $('#total').setAttribute('tabindex','-1');
+ $('#total').focus({preventScroll:true});
+ $('#catalog .bar').scrollIntoView({block:'start'});
+});
 let menuTimer;
 function categories(show){
+ if(show)showSearch(false);
  clearTimeout(menuTimer);
  panel.hidden=!show;
  toggle.setAttribute('aria-expanded',String(show));
@@ -24,6 +57,7 @@ nav.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{if(!nav.contains(e.target))categories(false)});
 function menu(open){
+ if(open)showSearch(false);
  hamburger.setAttribute('aria-expanded', String(open));
  hamburger.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');
  drawer.hidden=!open;
@@ -32,31 +66,23 @@ function menu(open){
 hamburger.addEventListener('click',()=>menu(drawer.hidden));
 document.addEventListener('click',event=>{if(!event.target.closest('header')||event.target.closest('a'))menu(false)});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){categories(false);if(!drawer.hidden){menu(false);hamburger.focus()}}
+ if(e.key==='Escape'){if(!quick.hidden)showSearch(false,true);categories(false);if(!drawer.hidden){menu(false);hamburger.focus()}}
 });
 window.addEventListener('resize',()=>{if(innerWidth>980)menu(false);else categories(false)});
 header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget))menu(false)});
-let prev=scrollY;
 function adjust(){
  const y=Math.max(0,scrollY);
  header.classList.toggle('solid',y>36);
  if(up)up.hidden=y<160;
- if(field)glass.hidden=field.getBoundingClientRect().bottom>header.offsetHeight;
- if(y<110||!drawer.hidden)header.classList.remove('away');
- else if(Math.abs(y-prev)>6){
-  header.classList.toggle('away',y>prev);
-  if(y>prev)categories(false);
+ if(hero&&field){
+  const visible=field.getBoundingClientRect().bottom>header.offsetHeight;
+  if(visible&&!quick.hidden)showSearch(false);
+  glass.hidden=visible;
  }
- if(Math.abs(y-prev)>6)prev=y;
 }
-if(field)glass.addEventListener('click',e=>{
- e.preventDefault();menu(false);
- header.classList.remove('away');
- field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
-});
 window.addEventListener('scroll',adjust,{passive:true});
 window.addEventListener('resize',adjust);
-header.addEventListener('focusin',()=>header.classList.remove('away'));
+window.addEventListener('pageshow',adjust);
 adjust();
 const slider=$('.shelf .products');
 if(slider?.firstElementChild){
@@ -139,11 +165,14 @@ function remember(){
   if(history){history.hidden=true;history.replaceChildren()}
   if(decision()!=='both'){localStorage.removeItem(storage);return}
   const now=Date.now();
-  let list=JSON.parse(localStorage.getItem(storage)||'[]').filter(row=>now-row.time<2592000000&&String(row.url).startsWith(root)&&!String(row.url).startsWith('//'));
+  let list=JSON.parse(localStorage.getItem(storage)||'[]').filter(row=>row&&typeof row.url==='string'&&now>=row.time&&now-row.time<2592000000&&row.url.startsWith(root)&&/^[-a-zA-Z0-9_/]+\.html$/.test(row.url.slice(root.length))).slice(0,6);
   if(product)list=[{url:location.pathname,time:now,label:$('h1').textContent},...list.filter(x=>x.url!==location.pathname)].slice(0,6);
   if(list.length)localStorage.setItem(storage,JSON.stringify(list));else localStorage.removeItem(storage);
   if(history&&list.length){
    const title=document.createElement('h2');title.textContent='Недавно смотрели';history.append(title);
+   const clear=document.createElement('button');clear.type='button';clear.textContent='Очистить';
+   clear.onclick=()=>{localStorage.removeItem(storage);history.hidden=true;history.replaceChildren()};
+   history.append(clear);
    const links=document.createElement('div');links.className='pills';
    list.forEach(item=>{
     const link=document.createElement('a');
@@ -267,7 +296,7 @@ for(const tabs of $$('[data-tabs]')){
 }
 
 try{
- const res=await fetch(root+'static/data.json?v=320',{cache:'no-store'});
+ const res=await fetch(root+'static/data.json?v=330',{cache:'no-store'});
  if(!res.ok)throw Error('HTTP '+res.status);
  const entries=await res.json();
 const norm=s=>String(s??"").toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
