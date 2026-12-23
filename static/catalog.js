@@ -9,10 +9,13 @@ const header=$('#header'), hamburger=$('.hamb'), drawer=$('#drawer');
 const nav=$('.catalog-nav'), panel=$('#departments'), toggle=$('.drop-toggle'), glass=$('.menu .glass');
 const field=$('main input[name=q]'),up=$('.up');
 const quick=$('#header-search'),query=$('#header-query');
+const mobile=matchMedia('(max-width: 980px)'),closeMenu=$('.drawer-close');
+const searchHint=query.placeholder;
 const hero=document.body.classList.contains('home');
 function showSearch(open,restore=false){
+ if(mobile.matches)return;
  if(open){
-  categories(false);menu(false);
+  categories(false);
   query.value=field?.value||'';
  }
  quick.hidden=!open;
@@ -32,6 +35,7 @@ document.addEventListener('focusin',event=>{
  if(!quick.hidden&&!quick.contains(event.target)&&!glass.contains(event.target))showSearch(false);
 });
 quick.addEventListener('submit',e=>{
+ if(mobile.matches)menu(false);
  if(field?.id!=='q'||!$('#lookup').onsubmit)return;
  e.preventDefault();
  field.value=query.value.trim();
@@ -56,34 +60,70 @@ nav.addEventListener('keydown',e=>{
  if(e.key==='Escape'){categories(false);toggle.focus()}
 });
 document.addEventListener('click',e=>{if(!nav.contains(e.target))categories(false)});
-function menu(open){
- if(open)showSearch(false);
+function menu(open,restore=false){
+ if(drawer.hidden===!open)return;
+ header.classList.remove('away');
  hamburger.setAttribute('aria-expanded', String(open));
- hamburger.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');
  drawer.hidden=!open;
+ quick.hidden=!open;
  header.classList.toggle('expanded',open);
+ if(open){
+  drawer.scrollTop=0;
+  query.value=field?.value||'';
+  closeMenu.focus({preventScroll:true});
+ }else if(restore)hamburger.focus({preventScroll:true});
 }
-hamburger.addEventListener('click',()=>menu(drawer.hidden));
+hamburger.addEventListener('click',()=>menu(true));
+closeMenu.addEventListener('click',()=>menu(false,true));
 document.addEventListener('click',event=>{if(!event.target.closest('header')||event.target.closest('a'))menu(false)});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(!quick.hidden)showSearch(false,true);categories(false);if(!drawer.hidden){menu(false);hamburger.focus()}}
+ if(e.key==='Escape'){
+  if(!drawer.hidden)menu(false,true);
+  else if(!quick.hidden)showSearch(false,true);
+  categories(false);
+ }
 });
-window.addEventListener('resize',()=>{if(innerWidth>980)menu(false);else categories(false)});
-header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget))menu(false)});
+document.addEventListener('focusin',e=>{if(!header.contains(e.target))menu(false)});
+header.addEventListener('focusin',()=>header.classList.remove('away'));
+let lastY=scrollY;
+function layoutSearch(){
+ menu(false);
+ categories(false);
+ quick.hidden=true;
+ glass.setAttribute('aria-expanded','false');
+ if(mobile.matches)drawer.prepend(quick);
+ else header.append(quick);
+ query.placeholder=mobile.matches?'Артикул или название':searchHint;
+ header.classList.remove('away');
+ lastY=scrollY;
+ adjust();
+}
 function adjust(){
  const y=Math.max(0,scrollY);
  header.classList.toggle('solid',y>36);
  if(up)up.hidden=y<160;
- if(hero&&field){
-  const visible=field.getBoundingClientRect().bottom>header.offsetHeight;
+ if(mobile.matches){
+  glass.hidden=true;
+  // Ignore rubber-band overscroll and accumulate small swipes between direction changes.
+  const top=Math.min(y,Math.max(0,document.documentElement.scrollHeight-innerHeight));
+  if(top<=header.offsetHeight||!drawer.hidden){
+   header.classList.remove('away');
+   lastY=top;
+  }else if(Math.abs(top-lastY)>=10){
+   header.classList.toggle('away',top>lastY);
+   lastY=top;
+  }
+ }else{
+  const visible=hero&&field&&field.getBoundingClientRect().bottom>header.offsetHeight;
   if(visible&&!quick.hidden)showSearch(false);
-  glass.hidden=visible;
+  glass.hidden=!!visible;
  }
 }
 window.addEventListener('scroll',adjust,{passive:true});
 window.addEventListener('resize',adjust);
 window.addEventListener('pageshow',adjust);
-adjust();
+mobile.addEventListener('change',layoutSearch);
+layoutSearch();
 const slider=$('.shelf .products');
 if(slider?.firstElementChild){
  $('#next').onclick=()=>slider.append(slider.firstElementChild);
