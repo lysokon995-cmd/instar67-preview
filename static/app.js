@@ -1,3 +1,4 @@
+(function(){
 'use strict';
 const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
@@ -5,30 +6,59 @@ const number=n=>n.toLocaleString('ru-RU');
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const root=document.body.dataset.home;
 const header=$('#header'), hamburger=$('.hamb'), drawer=$('#drawer');
+const nav=$('.catalog-nav'), panel=$('#departments'), toggle=$('.drop-toggle'), glass=$('.menu .glass');
+const field=$('main input[name=q]'),up=$('.up');
+let menuTimer;
+function categories(show){
+ clearTimeout(menuTimer);
+ panel.hidden=!show;
+ toggle.setAttribute('aria-expanded',String(show));
+}
+nav.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')categories(true)});
+nav.addEventListener('pointerleave',()=>{menuTimer=setTimeout(()=>categories(false),160)});
+nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))categories(false)});
+toggle.onclick=()=>categories(panel.hidden);
+nav.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){e.preventDefault();categories(true);panel.querySelector('a').focus()}
+ if(e.key==='Escape'){categories(false);toggle.focus()}
+});
+document.addEventListener('click',e=>{if(!nav.contains(e.target))categories(false)});
 function menu(open){
-  hamburger.setAttribute('aria-expanded', String(open));
-  drawer.hidden=!open;
-  header.classList.toggle('expanded',open);
+ hamburger.setAttribute('aria-expanded', String(open));
+ hamburger.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');
+ drawer.hidden=!open;
+ header.classList.toggle('expanded',open);
 }
 hamburger.addEventListener('click',()=>menu(drawer.hidden));
 document.addEventListener('click',event=>{if(!event.target.closest('header')||event.target.closest('a'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!drawer.hidden){menu(false);hamburger.focus()}});
-window.addEventListener('resize',()=>{if(innerWidth>730)menu(false)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){categories(false);if(!drawer.hidden){menu(false);hamburger.focus()}}
+});
+window.addEventListener('resize',()=>{if(innerWidth>980)menu(false);else categories(false)});
+header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget))menu(false)});
 let prev=scrollY;
 function adjust(){
  const y=Math.max(0,scrollY);
  header.classList.toggle('solid',y>36);
+ if(field)glass.hidden=field.getBoundingClientRect().bottom>header.offsetHeight;
  if(y<110||!drawer.hidden)header.classList.remove('away');
- else if(Math.abs(y-prev)>6)header.classList.toggle('away',y>prev);
+ else if(Math.abs(y-prev)>6){
+  header.classList.toggle('away',y>prev);
+  if(y>prev)categories(false);
+ }
  if(Math.abs(y-prev)>6)prev=y;
 }
+if(field)glass.addEventListener('click',e=>{
+ e.preventDefault();menu(false);
+ header.classList.remove('away');
+ field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+});
 window.addEventListener('scroll',adjust,{passive:true});
+window.addEventListener('resize',adjust);
 header.addEventListener('focusin',()=>header.classList.remove('away'));
 adjust();
-const selected=$('.ribbon [aria-current]');
-if(selected)selected.parentElement.scrollLeft=selected.offsetLeft-22;
 const slider=$('.shelf .products');
-if(slider){
+if(slider?.firstElementChild){
  $('#next').onclick=()=>slider.append(slider.firstElementChild);
  $('#prev').onclick=()=>slider.prepend(slider.lastElementChild);
 }
@@ -40,14 +70,48 @@ for(const thumb of $$('[data-photo]')){
   $$('[data-photo]').forEach(el=>el.setAttribute('aria-pressed',String(el===thumb)));
  };
 }
-for(const el of $$('[data-zoom]')){
+const box=$('#lightbox'),stage=box.querySelector('.viewer'),picture=stage.querySelector('img'),magnify=box.querySelector('[data-magnify]');
+let photos=[],position=0,startX;
+function enlarge(larger){
+ stage.classList.toggle('large',larger);
+ magnify.textContent=larger?'−':'+';
+ magnify.setAttribute('aria-label',larger?'Уменьшить фото':'Увеличить фото');
+ if(larger)stage.scrollTo((stage.scrollWidth-stage.clientWidth)/2,(stage.scrollHeight-stage.clientHeight)/2);
+}
+function displayPhoto(index){
+ position=(index+photos.length)%photos.length;
+ picture.src=photos[position].url;
+ picture.alt=photos[position].alt;
+ box.querySelector('.viewer-bar span').textContent=(position+1)+' / '+photos.length;
+ box.querySelectorAll('[data-step]').forEach(b=>b.hidden=photos.length<2);
+ enlarge(false);
+}
+for(const el of $$('[data-zoom],[data-original-photo]')){
  el.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
-  const box=$('#lightbox'),img=box.querySelector('img');
-  img.src=el.href;img.alt=el.querySelector('img').alt;
+  const originals=el.hasAttribute('data-original-photo');
+  photos=el.matches('.big-photo')&&$('[data-photo]')?
+   $$('[data-photo]').map(t=>({url:t.dataset.photo,alt:t.querySelector('img').alt})):
+   $$(originals?'[data-original-photo]':'[data-zoom]').map(t=>({url:t.href,alt:t.querySelector('img')?.alt||t.parentNode.textContent}));
+  displayPhoto(Math.max(0,photos.findIndex(p=>new URL(p.url,location.href).href===el.href)));
   box.showModal();
  });
 }
+for(const b of box.querySelectorAll('[data-step]'))b.onclick=()=>displayPhoto(position+Number(b.dataset.step));
+magnify.onclick=picture.onclick=()=>enlarge(!stage.classList.contains('large'));
+box.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();displayPhoto(position+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='+'||e.key==='-')enlarge(e.key==='+');
+});
+stage.addEventListener('touchstart',e=>startX=e.touches.length===1?e.touches[0].clientX:null,{passive:true});
+stage.addEventListener('touchend',e=>{
+ if(startX==null||stage.classList.contains('large'))return;
+ const dx=e.changedTouches[0].clientX-startX;
+ if(Math.abs(dx)>55)displayPhoto(position+(dx<0?1:-1));
+ startX=null;
+},{passive:true});
+stage.addEventListener('click',e=>{if(e.target===stage)box.close()});
 let level=0;
 for(const el of $$('[data-zoom-map]')){
  el.onclick=()=>{
@@ -65,13 +129,13 @@ for(const dlg of $$('dialog')){
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close();
  });
 }
-const cookieName='instar67_consent_v1', storage='instar67_viewed_v1';
+const cookieName='instar67_consent_v2', storage='instar67_viewed_v1';
 const decision=()=>document.cookie.split('; ').find(s=>s.startsWith(cookieName+'='))?.split('=')[1];
 const banner=$('.cookies'),prefs=$('#prefs');
 function remember(){
  const product=$('[data-product]');
  try{
-  if(decision()!=='yes'){localStorage.removeItem(storage);return}
+  if(!['both','viewed'].includes(decision())){localStorage.removeItem(storage);return}
   const now=Date.now();
   let list=JSON.parse(localStorage.getItem(storage)||'[]').filter(row=>now-row.time<2592000000&&String(row.url).startsWith(root)&&!String(row.url).startsWith('//'));
   if(product)list=[{url:location.pathname,time:now,label:$('h1').textContent},...list.filter(x=>x.url!==location.pathname)].slice(0,6);
@@ -91,13 +155,22 @@ function remember(){
 }
 function cookies(choice){
  document.cookie=cookieName+'='+choice+'; Max-Age=15552000; Path='+root+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
- if(choice==='no'&&$('#history'))$('#history').hidden=true;
+ if(!['both','viewed'].includes(choice)&&$('#history'))$('#history').hidden=true;
  banner.hidden=true;document.body.style.removeProperty('--banner');
  prefs.close();remember();
 }
-$$('[data-cookie]').forEach(btn=>btn.onclick=()=>cookies(btn.dataset.cookie==='save'?($('#remember').checked?'yes':'no'):btn.dataset.cookie));
-$$('[data-prefs]').forEach(btn=>btn.onclick=()=>{$('#remember').checked=decision()==='yes';prefs.showModal()});
-banner.hidden=['yes','no'].includes(decision());
+$$('[data-cookie]').forEach(btn=>btn.onclick=()=>{
+ const choice=btn.dataset.cookie;
+ const viewed=choice==='yes'||(choice==='save'&&$('#remember').checked);
+ const analytics=choice==='yes'||(choice==='save'&&$('#analytics').checked);
+ cookies(viewed?(analytics?'both':'viewed'):(analytics?'stats':'no'));
+});
+$$('[data-prefs]').forEach(btn=>btn.onclick=()=>{
+ $('#remember').checked=['both','viewed'].includes(decision());
+ $('#analytics').checked=['both','stats'].includes(decision());
+ prefs.showModal();
+});
+banner.hidden=['both','viewed','stats','no'].includes(decision());
 new ResizeObserver(()=>document.body.style.setProperty('--banner',banner.offsetHeight+'px')).observe(banner);
 remember();
 const dialog=$('#rfq'), form=$('.enquiry'),outcome=$('.outcome'),letter=$('.letter'),endpoint=document.body.dataset.api;
@@ -111,11 +184,10 @@ function ask(item=''){
  outcome.textContent='';letter.hidden=true;
  form.querySelector('.send').disabled=false;
  if(endpoint){
-  form.querySelector('.method').textContent='Заявка будет передана в ООО «Инстар».';
   form.querySelector('.send').textContent='Отправить заявку';
  }
  dialog.showModal();
- if(item)form.elements.person.focus({preventScroll:true});
+ if(item && matchMedia('(pointer:fine)').matches)form.elements.person.focus({preventScroll:true});
  dialog.scrollTop=0;
 }
 document.addEventListener('click',e=>{
@@ -138,7 +210,7 @@ form.onsubmit=async event=>{
  if(waiting||!form.reportValidity())return;
  const v=Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,x.trim()]));
  if(v.website||v.agree!=='on'||v.read!=='on')return;
- const msg=['Заявка на подбор',v.item,'Количество — '+v.qty,v.machine?'Техника — '+v.machine:'','Имя — '+v.person,v.phone?'Телефон — '+v.phone:'',v.email?'Почта — '+v.email:'',v.comment,location.origin+location.pathname,'Даю согласие на обработку персональных данных. С политикой ознакомлен. Редакция 22.12.2026.'].filter(Boolean).join('\r\n');
+ const msg=['Заявка на подбор',v.item,'Имя — '+v.person,v.phone?'Телефон — '+v.phone:'',v.email?'Почта — '+v.email:'',location.origin+location.pathname,'Даю согласие на обработку персональных данных. С политикой ознакомлен. Редакция 22.12.2026.'].filter(Boolean).join('\r\n');
  function manual(open){
   letter.querySelector('textarea').value=msg;letter.hidden=false;
   outcome.textContent=(open?'Подтвердите отправку в своей почте. Если приложение не открылось, скопируйте текст ниже.':'Не удалось подтвердить приём. Можно отправить текст по электронной почте.');
@@ -162,3 +234,5 @@ form.onsubmit=async event=>{
  }catch{manual(false);form.querySelector('.send').disabled=false}
  finally{waiting=false;outcome.scrollIntoView({block:'nearest'})}
 };
+
+})();
