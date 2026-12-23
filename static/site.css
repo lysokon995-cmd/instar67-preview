@@ -851,3 +851,9 @@ dialog#rfq,dialog#prefs{width:min(94vw,550px);border-radius:20px;padding:clamp(1
  .landscape:after{background:linear-gradient(180deg,#080b0ed4,transparent 14%,#0c0d0eb8 34%,var(--bg) 54%)}
  .landscape .examples{gap:7px;font-size:11px}
 }
+
+/* Restored product imagery */
+#lightbox .compare-photo:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;font-size:14px;color:#ccc}
+#lightbox .compare-photo button{position:static;width:auto;height:auto;min-height:38px;padding:0;background:none;color:var(--accent);border:0;border-radius:0;font:inherit;text-decoration:underline;text-underline-offset:4px}
+#lightbox .compare-photo button:hover{color:white}
+@media(max-width:380px){#lightbox .compare-photo:not([hidden]){font-size:13px;column-gap:9px}}

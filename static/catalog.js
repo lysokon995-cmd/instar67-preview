@@ -71,7 +71,25 @@ for(const thumb of $$('[data-photo]')){
  };
 }
 const box=$('#lightbox'),stage=box.querySelector('.viewer'),picture=stage.querySelector('img'),magnify=box.querySelector('[data-magnify]');
-let photos=[],position=0,startX;
+// The source stays in the theme even when WooCommerce serves the replacement
+// from uploads. Build inserts the mapping for these specific photos only.
+const originals={"c514a54448499b2351e1.webp":"26235847e29ef06e9403.webp","2dd396af3d8d695b8e66.webp":"0a77106323e583a53093.webp","12db36515f772a55a81b.webp":"1fce9dc27f8107552270.webp","5047a6c1171f49eed3ae.webp":"14f5f5f33a7a97e995ee.webp","a61cd5560abc9e462ae0.webp":"fc5cfbb0d4e7e541dca5.webp","1c5adf4ebe6c1d0b9271.webp":"5df29154846472852d44.webp","8b379fd08450a401a412.webp":"c322b31173ebf5c34c07.webp","8b8c513254a07d7aeecb.webp":"ea57a28896b2132d7559.webp","b81685bc92fde22b28c7.webp":"b1b88d28040e1015d7f6.webp","54bac842708f2880844d.webp":"5a3025c28a7b7f877121.webp","713e54f1e256eccbe02c.webp":"4ad5f23d180db18cb9ed.webp","741670fb27a68bbe2f50.webp":"49e694f8e37ed2e3fc79.webp","392af94a9453c0d2d04d.webp":"a242612fb19b4daa06b0.webp","eff54e6c78e5b05c5c16.webp":"18ed7ff58d514efda643.webp","c6883673f9d8c08401b6.webp":"af0f57f9af01cedf986f.webp","6dc996f8e7cacdddbeaf.webp":"1c4015c056a09596dae9.webp","1f7a3af3c9d9a2f1e473.webp":"3d939df15a24a8654673.webp","2694c18c5c816188b9d5.webp":"91faa8d9164c91a1a845.webp","0cdbe6bd61379963e4d5.webp":"305afe2842da48fe7782.webp","8ee937f7a3327ddc2b14.webp":"c10f3810954d14ade06f.webp"};
+const mediaBase=new URL('../media/',document.currentScript?.src||new URL('static/app.js',location.href));
+const comparison=document.createElement('div');
+comparison.className='compare-photo';
+comparison.hidden=true;
+comparison.innerHTML='<span aria-live="polite"></span><button type="button"></button>';
+box.append(comparison);
+const compareButton=comparison.querySelector('button');
+let photos=[],position=0,startX,unrestored;
+function switchPhoto(original){
+ const current=photos[position];
+ picture.src=original?new URL(unrestored,mediaBase).href:current.url;
+ picture.alt=current.alt;
+ comparison.firstElementChild.textContent=original?'Оригинал':'Восстановлено';
+ compareButton.textContent=original?'К восстановленной версии':'Показать оригинал';
+}
+compareButton.onclick=()=>switchPhoto(picture.src!==new URL(unrestored,mediaBase).href);
 function enlarge(larger){
  stage.classList.toggle('large',larger);
  magnify.textContent=larger?'−':'+';
@@ -80,8 +98,11 @@ function enlarge(larger){
 }
 function displayPhoto(index){
  position=(index+photos.length)%photos.length;
- picture.src=photos[position].url;
- picture.alt=photos[position].alt;
+ const file=new URL(photos[position].url,location.href).pathname.split('/').pop();
+ unrestored=originals[file];
+ comparison.hidden=!unrestored;
+ if(!unrestored&&document.activeElement===compareButton)stage.focus();
+ switchPhoto(false);
  box.querySelector('.viewer-bar span').textContent=(position+1)+' / '+photos.length;
  box.querySelectorAll('[data-step]').forEach(b=>b.hidden=photos.length<2);
  enlarge(false);
@@ -236,7 +257,7 @@ form.onsubmit=async event=>{
 };
 
 try{
- const res=await fetch(root+'static/data.json?v=31',{cache:'no-store'});
+ const res=await fetch(root+'static/data.json?v=311',{cache:'no-store'});
  if(!res.ok)throw Error('HTTP '+res.status);
  const entries=await res.json();
 const norm=s=>String(s??"").toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
