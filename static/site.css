@@ -674,6 +674,18 @@ dialog :is(input,textarea):not([type=checkbox]):focus,#filters input[type=search
 .thumb img{padding:7px}
 .v0 .footgrid{padding-right:36px}
 .footgrid .address a{line-height:1.5}
+.footgrid .tel{line-height:1.5}
+@media(min-width:731px) and (max-width:850px){
+ .v0 .footgrid{grid-template-columns:1fr 1fr;gap:12px 24px;padding-right:0}
+ .v0 .footgrid .address{align-self:start}
+}
+@media(min-width:731px) and (max-width:1020px){
+ .v0 .fine{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;justify-items:start}
+}
+@media(min-width:1021px) and (max-width:1350px){
+ .v0 .fine{padding-right:32px}
+}
+.cookies .cookie-copy a{white-space:nowrap}
 .v0 .cookies{background:#272a2d;color:#fff;border-top:1px solid #494c50;box-shadow:0 -10px 45px #0002;max-height:50dvh;overflow:auto}
 .v0 .cookies .bound{padding:20px 0 calc(20px + env(safe-area-inset-bottom));gap:18px 30px}
 .cookies .bound .cookie-copy{display:block}

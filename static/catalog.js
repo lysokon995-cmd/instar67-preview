@@ -156,14 +156,14 @@ const banner=$('.cookies'),prefs=$('#prefs');
 function remember(){
  const product=$('[data-product]');
  try{
-  if(!['both','viewed'].includes(decision())){localStorage.removeItem(storage);return}
+  const history=$('#history');
+  if(history){history.hidden=true;history.replaceChildren()}
+  if(decision()!=='both'){localStorage.removeItem(storage);return}
   const now=Date.now();
   let list=JSON.parse(localStorage.getItem(storage)||'[]').filter(row=>now-row.time<2592000000&&String(row.url).startsWith(root)&&!String(row.url).startsWith('//'));
   if(product)list=[{url:location.pathname,time:now,label:$('h1').textContent},...list.filter(x=>x.url!==location.pathname)].slice(0,6);
   if(list.length)localStorage.setItem(storage,JSON.stringify(list));else localStorage.removeItem(storage);
-  const history=$('#history');
   if(history&&list.length){
-   history.replaceChildren();
    const title=document.createElement('h2');title.textContent='Недавно смотрели';history.append(title);
    const links=document.createElement('div');links.className='pills';
    list.forEach(item=>{
@@ -176,22 +176,20 @@ function remember(){
 }
 function cookies(choice){
  document.cookie=cookieName+'='+choice+'; Max-Age=15552000; Path='+root+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
- if(!['both','viewed'].includes(choice)&&$('#history'))$('#history').hidden=true;
  banner.hidden=true;document.body.style.removeProperty('--banner');
  prefs.close();remember();
 }
 $$('[data-cookie]').forEach(btn=>btn.onclick=()=>{
  const choice=btn.dataset.cookie;
- const viewed=choice==='yes'||(choice==='save'&&$('#remember').checked);
- const analytics=choice==='yes'||(choice==='save'&&$('#analytics').checked);
- cookies(viewed?(analytics?'both':'viewed'):(analytics?'stats':'no'));
+ const enabled=choice==='yes'||(choice==='save'&&$('#analytics').checked);
+ cookies(enabled?'both':'no');
 });
 $$('[data-prefs]').forEach(btn=>btn.onclick=()=>{
- $('#remember').checked=['both','viewed'].includes(decision());
- $('#analytics').checked=['both','stats'].includes(decision());
+ $('#analytics').checked=decision()==='both';
  prefs.showModal();
 });
-banner.hidden=['both','viewed','stats','no'].includes(decision());
+// An older partial choice never grants permission for the combined option.
+banner.hidden=['both','no'].includes(decision());
 new ResizeObserver(()=>document.body.style.setProperty('--banner',banner.offsetHeight+'px')).observe(banner);
 remember();
 const dialog=$('#rfq'), form=$('.enquiry'),outcome=$('.outcome'),letter=$('.letter'),endpoint=document.body.dataset.api;
@@ -257,7 +255,7 @@ form.onsubmit=async event=>{
 };
 
 try{
- const res=await fetch(root+'static/data.json?v=311',{cache:'no-store'});
+ const res=await fetch(root+'static/data.json?v=312',{cache:'no-store'});
  if(!res.ok)throw Error('HTTP '+res.status);
  const entries=await res.json();
 const norm=s=>String(s??"").toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
