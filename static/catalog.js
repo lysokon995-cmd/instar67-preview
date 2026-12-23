@@ -296,7 +296,7 @@ for(const tabs of $$('[data-tabs]')){
 }
 
 try{
- const res=await fetch(root+'static/data.json?v=332',{cache:'no-store'});
+ const res=await fetch(root+'static/data.json?v=332b',{cache:'no-store'});
  if(!res.ok)throw Error('HTTP '+res.status);
  const entries=await res.json();
 const norm=s=>String(s??"").toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
